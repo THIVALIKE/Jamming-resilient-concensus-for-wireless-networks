@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero card" aria-labelledby="hero-title">
+    <div style="display:flex;gap:2rem;align-items:center;flex-wrap:wrap;">
+        <div style="flex:1;min-width:260px;">
+            <h1 id="hero-title" class="gradient-text">Network Security Status Prediction</h1>
+            <p style="color:var(--text-light);margin:1rem 0;">Detect network jamming and anomalous conditions with a trained model. Designed for network administrators who need fast, actionable insights.</p>
+            <ul style="color:var(--text-light);margin:0.5rem 0 1rem 1.2rem;">
+                <li>Supports CSV uploads and manual metric input</li>
+                <li>Quick single-record predictions or batch processing</li>
+                <li>Downloadable prediction reports (CSV / JSON)</li>
+            </ul>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                <a href="{{ url_for('register') }}" class="btn">Create Account</a>
+                <a href="{{ url_for('predict') }}" class="btn" style="background:transparent;color:var(--primary-color);border:2px solid rgba(74,107,255,0.15);">Try a Prediction</a>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" class="btn" style="background:transparent;color:var(--text-color);border:2px solid rgba(0,0,0,0.06);">Open Dashboard</a>
+                {% endif %}
+            </div>
+        </div>
+        <div style="flex:1;min-width:260px;text-align:center;">
+            <img src="{{ url_for('static', filename='image/net.jfif') }}" alt="Network preview" style="width:260px;height:260px;margin:0 auto;border-radius:16px;object-fit:cover;box-shadow:var(--box-shadow);display:block;">
+            <p style="color:var(--text-light);margin-top:0.8rem;">Accurate predictions in under a second for a single record.</p>
+        </div>
+    </div>
+</section>
+
+<section style="margin-top:2rem;">
+    <div class="container" style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+        <div class="card" style="flex:1;min-width:260px;">
+            <h3>Fast Predictions</h3>
+            <p style="color:var(--text-light);">Upload network metrics or use the quick form to get an immediate prediction.</p>
+        </div>
+        <div class="card" style="flex:1;min-width:260px;">
+            <h3>Robust Model</h3>
+            <p style="color:var(--text-light);">Trained on labeled jamming datasets to detect subtle anomalies and interference patterns.</p>
+        </div>
+        <div class="card" style="flex:1;min-width:260px;">
+            <h3>Explainable Output</h3>
+            <p style="color:var(--text-light);">Each prediction includes important feature contributions and confidence scores.</p>
+        </div>
+    </div>
+</section>
+
+<section style="margin-top:2rem;">
+    <div class="container card">
+        <h2 class="gradient-text">How it works</h2>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem;">
+            <div style="flex:1;min-width:200px;">
+                <h4><i class="fas fa-upload" style="color:var(--primary-color);margin-right:8px;"></i>Upload Data</h4>
+                <p style="color:var(--text-light);">Provide a CSV file or manual metrics through the prediction form.</p>
+            </div>
+            <div style="flex:1;min-width:200px;">
+                <h4><i class="fas fa-cogs" style="color:var(--primary-color);margin-right:8px;"></i>Preprocessing</h4>
+                <p style="color:var(--text-light);">The app normalizes inputs and aligns features expected by the model.</p>
+            </div>
+            <div style="flex:1;min-width:200px;">
+                <h4><i class="fas fa-robot" style="color:var(--primary-color);margin-right:8px;"></i>Model Inference</h4>
+                <p style="color:var(--text-light);">A lightweight classifier scores the record and returns a status and confidence.</p>
+            </div>
+            <div style="flex:1;min-width:200px;">
+                <h4><i class="fas fa-file-download" style="color:var(--primary-color);margin-right:8px;"></i>Report</h4>
+                <p style="color:var(--text-light);">Download the result as CSV or JSON for archival and incident reports.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="margin-top:2rem;">
+    <div class="container" style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:stretch;">
+        <div class="card" style="flex:1;min-width:300px;">
+            <h3>Model performance</h3>
+            <ul style="color:var(--text-light);">
+                <li>Accuracy: <strong>93%</strong></li>
+                <li>Precision: <strong>91%</strong></li>
+                <li>Recall: <strong>89%</strong></li>
+                <li>F1-score: <strong>90%</strong></li>
+            </ul>
+            <p style="color:var(--text-light);">Metrics are indicative — refer to training reports for details.</p>
+        </div>
+
+        <div class="card" style="flex:1;min-width:300px;">
+            <h3>Try a quick prediction</h3>
+            <p style="color:var(--text-light);">Jump straight to the prediction form to test a record or upload a CSV for batch results.</p>
+            <a href="{{ url_for('predict') }}" class="btn" style="margin-top:0.5rem;">Open Predict Page</a>
+        </div>
+    </div>
+</section>
+
+<section style="margin-top:2rem;">
+    <div class="container card">
+        <h3>Contact & FAQ</h3>
+        <p style="color:var(--text-light);">Questions or dataset requests? Email the maintainer or open an issue in your project workspace.</p>
+        <p style="color:var(--text-light);margin-top:0.5rem;"><strong>Tip:</strong> For best results, ensure your input features match the model's expected schema (see README or training notes).</p>
+    </div>
+</section>
+
+{% endblock %}

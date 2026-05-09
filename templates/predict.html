@@ -1,0 +1,926 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* Prediction Form Styles */
+    .prediction-container {
+        min-height: calc(100vh - 200px);
+        position: relative;
+        overflow: hidden;
+        animation: fadeIn 1s ease-out;
+    }
+
+    /* Animated Background */
+    .prediction-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 25% 25%, rgba(74, 107, 255, 0.03) 0%, transparent 50%),
+            radial-gradient(circle at 75% 75%, rgba(0, 212, 255, 0.03) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(255, 74, 107, 0.02) 0%, transparent 50%);
+        z-index: -2;
+    }
+
+    .prediction-bg::before {
+        content: '';
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        top: -50%;
+        left: -50%;
+        background: 
+            radial-gradient(circle at 30% 40%, rgba(74, 107, 255, 0.02) 0%, transparent 40%),
+            radial-gradient(circle at 70% 60%, rgba(0, 212, 255, 0.02) 0%, transparent 40%);
+        animation: bgFloat 25s ease-in-out infinite;
+    }
+
+    @keyframes bgFloat {
+        0%, 100% { transform: rotate(0deg) scale(1); }
+        50% { transform: rotate(180deg) scale(1.1); }
+    }
+
+    /* Main Form Container */
+    .form-wrapper {
+        max-width: 800px;
+        margin: 3rem auto;
+        padding: 0 1rem;
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        animation: slideDown 0.8s ease-out;
+    }
+
+    .form-header h2 {
+        font-size: 3rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 1rem;
+        animation: titleGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes titleGlow {
+        from { filter: drop-shadow(0 0 15px rgba(74, 107, 255, 0.3)); }
+        to { filter: drop-shadow(0 0 25px rgba(0, 212, 255, 0.5)); }
+    }
+
+    .form-header p {
+        font-size: 1.2rem;
+        color: var(--text-light);
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    /* Form Container */
+    .form-container {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 25px;
+        padding: 3rem;
+        box-shadow: 
+            0 30px 80px rgba(0, 0, 0, 0.1),
+            0 0 0 1px rgba(255, 255, 255, 0.5),
+            inset 0 0 50px rgba(74, 107, 255, 0.05);
+        position: relative;
+        overflow: hidden;
+        animation: formEntrance 1s ease-out 0.3s both;
+    }
+
+    /* Animated Border */
+    .form-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 25px;
+        padding: 3px;
+        background: linear-gradient(45deg, 
+            var(--primary-color), 
+            var(--secondary-color), 
+            var(--accent-color), 
+            var(--primary-color));
+        background-size: 300% 300%;
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        animation: borderAnimation 4s ease infinite;
+        pointer-events: none;
+    }
+
+    @keyframes borderAnimation {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* Progress Indicator */
+    .progress-indicator {
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background: rgba(74, 107, 255, 0.05);
+        border-radius: 15px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 6px;
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 0.5rem;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        border-radius: 10px;
+        width: 0%;
+        transition: width 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .progress-fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+
+    .progress-text {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-percentage {
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    /* Form Groups Grid */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .form-group {
+        position: relative;
+        animation: fieldSlideIn 0.6s ease-out;
+        animation-fill-mode: both;
+    }
+
+    .form-group:nth-child(1) { animation-delay: 0.1s; }
+    .form-group:nth-child(2) { animation-delay: 0.2s; }
+    .form-group:nth-child(3) { animation-delay: 0.3s; }
+    .form-group:nth-child(4) { animation-delay: 0.4s; }
+    .form-group:nth-child(5) { animation-delay: 0.5s; }
+    .form-group:nth-child(6) { animation-delay: 0.6s; }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+        color: var(--text-color);
+        font-size: 0.95rem;
+        letter-spacing: 0.5px;
+        transition: var(--transition);
+        position: relative;
+    }
+
+    .form-group label::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        transition: width 0.3s ease;
+    }
+
+    .form-group:hover label::after {
+        width: 100%;
+    }
+
+    /* Input Fields */
+    .form-control {
+        width: 100%;
+        padding: 1rem 1.25rem;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        font-size: 1rem;
+        background: linear-gradient(white, white) padding-box,
+                    linear-gradient(135deg, var(--primary-color), var(--secondary-color)) border-box;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    .form-control:focus {
+        outline: none;
+        transform: translateY(-2px);
+        box-shadow: 0 15px 35px rgba(74, 107, 255, 0.15);
+        background: linear-gradient(white, white) padding-box,
+                    linear-gradient(135deg, var(--primary-color), var(--secondary-color), var(--accent-color)) border-box;
+    }
+
+    .form-control:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 25px rgba(74, 107, 255, 0.1);
+    }
+
+    /* Select Dropdown Styling */
+    select.form-control {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%234a6bff' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 12px;
+        padding-right: 2.5rem;
+    }
+
+    /* Input Icons */
+    .input-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        opacity: 0;
+        transition: var(--transition);
+        pointer-events: none;
+    }
+
+    .form-group:focus-within .input-icon {
+        opacity: 0.5;
+    }
+
+    /* Validation States */
+    .form-group.valid .form-control {
+        background: linear-gradient(white, white) padding-box,
+                    linear-gradient(135deg, #4caf50, #8bc34a) border-box;
+    }
+
+    .form-group.invalid .form-control {
+        background: linear-gradient(white, white) padding-box,
+                    linear-gradient(135deg, #f44336, #ff9800) border-box;
+        animation: shake 0.5s ease-in-out;
+    }
+
+    .validation-message {
+        position: absolute;
+        bottom: -20px;
+        left: 0;
+        font-size: 0.8rem;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .validation-message.show {
+        opacity: 1;
+    }
+
+    .validation-message.error {
+        color: #f44336;
+    }
+
+    .validation-message.success {
+        color: #4caf50;
+    }
+
+    /* Range Slider Styling */
+    input[type="range"] {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 8px;
+        border-radius: 10px;
+        background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        outline: none;
+        margin-top: 1rem;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: white;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+        box-shadow: 0 6px 15px rgba(74, 107, 255, 0.4);
+    }
+
+    .range-value {
+        display: inline-block;
+        margin-left: 1rem;
+        padding: 0.25rem 0.75rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    /* Submit Button */
+    .btn-primary {
+        width: 100%;
+        padding: 1.5rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border: none;
+        border-radius: 15px;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+        transition: all 0.3s ease;
+        margin-top: 2rem;
+        animation: buttonEntrance 1s ease-out 0.8s both;
+        box-shadow: 0 15px 35px rgba(74, 107, 255, 0.3);
+    }
+
+    .btn-primary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.6s ease;
+        z-index: -1;
+    }
+
+    .btn-primary::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+        z-index: -1;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 25px 50px rgba(74, 107, 255, 0.4);
+    }
+
+    .btn-primary:hover::before {
+        left: 100%;
+    }
+
+    .btn-primary:hover::after {
+        width: 300px;
+        height: 300px;
+    }
+
+    .btn-primary:active {
+        transform: translateY(-1px);
+    }
+
+    .btn-primary.loading {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+
+    .btn-primary.loading::after {
+        content: '';
+        position: absolute;
+        width: 25px;
+        height: 25px;
+        top: 50%;
+        left: 50%;
+        margin-left: -12.5px;
+        margin-top: -12.5px;
+        border: 3px solid transparent;
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    /* Floating particles */
+    .particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: -1;
+    }
+
+    .particle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: 50%;
+        opacity: 0.3;
+        animation: floatParticle 20s infinite linear;
+    }
+
+    @keyframes floatParticle {
+        from {
+            transform: translateY(100vh) rotate(0deg);
+            opacity: 0;
+        }
+        10% {
+            opacity: 0.3;
+        }
+        90% {
+            opacity: 0.3;
+        }
+        to {
+            transform: translateY(-100vh) rotate(360deg);
+            opacity: 0;
+        }
+    }
+
+    /* Tooltips */
+    .tooltip {
+        position: relative;
+        display: inline-block;
+        margin-left: 0.5rem;
+        cursor: help;
+    }
+
+    .tooltip::before {
+        content: '?';
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 18px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .tooltip-text {
+        visibility: hidden;
+        width: 200px;
+        background: var(--text-color);
+        color: white;
+        text-align: center;
+        border-radius: 8px;
+        padding: 0.5rem;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        margin-left: -100px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        font-size: 0.85rem;
+    }
+
+    .tooltip:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes formEntrance {
+        from {
+            opacity: 0;
+            transform: scale(0.95) translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+    }
+
+    @keyframes fieldSlideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes buttonEntrance {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+        20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .form-wrapper {
+            margin: 2rem 1rem;
+        }
+
+        .form-header h2 {
+            font-size: 2.2rem;
+        }
+
+        .form-container {
+            padding: 2rem;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .btn-primary {
+            padding: 1.2rem;
+            font-size: 1.1rem;
+        }
+    }
+
+    /* Dark mode support */
+    @media (prefers-color-scheme: dark) {
+        .form-container {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.95) 0%, rgba(26, 26, 46, 0.9) 100%);
+        }
+
+        .form-group label {
+            color: #e0e0e0;
+        }
+
+        .form-control {
+            background: linear-gradient(rgba(40, 40, 60, 0.8), rgba(40, 40, 60, 0.8)) padding-box,
+                        linear-gradient(135deg, var(--primary-color), var(--secondary-color)) border-box;
+            color: white;
+        }
+
+        .form-header p {
+            color: #a0a0a0;
+        }
+
+        .progress-indicator {
+            background: rgba(74, 107, 255, 0.1);
+        }
+
+        .progress-text {
+            color: #b0b0b0;
+        }
+    }
+</style>
+
+<!-- Background elements -->
+<div class="prediction-bg"></div>
+<div class="particles" id="particles"></div>
+
+<div class="prediction-container">
+    <div class="form-wrapper">
+        <!-- Form Header -->
+        <div class="form-header">
+            <h2>Network Security Analysis</h2>
+            <p>Enter the network feature values below to predict the security status. Our AI model will analyze the patterns and provide real-time threat assessment.</p>
+        </div>
+
+        <!-- Main Form -->
+        <div class="form-container">
+            <!-- Progress Indicator -->
+            <div class="progress-indicator">
+                <div class="progress-text">
+                    <span>Form Completion</span>
+                    <span class="progress-percentage" id="progressPercentage">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <form method="POST" id="predictionForm">
+                <div class="form-grid">
+                    {% for feature in features %}
+                        <div class="form-group">
+                            <label for="{{ feature }}">
+                                {{ feature|replace('_', ' ')|title }}
+                                <span class="tooltip">
+                                    <span class="tooltip-text">Enter the {{ feature|replace('_', ' ') }} value for accurate prediction</span>
+                                </span>
+                            </label>
+                            
+                            {% if feature in form_options %}
+                                <select id="{{ feature }}" name="{{ feature }}" class="form-control" required>
+                                    <option value="">Select an option</option>
+                                    {% for option in form_options[feature] %}
+                                        <option value="{{ option }}">{{ option }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <input type="number" 
+                                       step="any" 
+                                       id="{{ feature }}" 
+                                       name="{{ feature }}" 
+                                       class="form-control" 
+                                       value="0.0" 
+                                       required
+                                       placeholder="Enter value">
+                            {% endif %}
+                            
+                            <div class="validation-message"></div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <span style="margin-right: 10px;">🔍</span>
+                    Predict Security Status
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Create floating particles
+    function createParticles() {
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = 30;
+        
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 20 + 's';
+            particle.style.animationDuration = (20 + Math.random() * 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+    }
+
+    // Initialize particles on load
+    window.addEventListener('load', createParticles);
+
+    // Form progress tracking
+    function updateProgress() {
+        const form = document.getElementById('predictionForm');
+        const inputs = form.querySelectorAll('.form-control');
+        let filledCount = 0;
+        
+        inputs.forEach(input => {
+            if (input.value && input.value !== '0.0' && input.value !== '') {
+                filledCount++;
+            }
+        });
+        
+        const progress = (filledCount / inputs.length) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+        document.getElementById('progressPercentage').textContent = Math.round(progress) + '%';
+    }
+
+    // Add input event listeners
+    document.querySelectorAll('.form-control').forEach(input => {
+        input.addEventListener('input', function() {
+            updateProgress();
+            validateField(this);
+        });
+
+        input.addEventListener('blur', function() {
+            validateField(this);
+        });
+
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'scale(1.02)';
+        });
+
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'scale(1)';
+        });
+    });
+
+    // Field validation
+    function validateField(input) {
+        const formGroup = input.parentElement;
+        const validationMessage = formGroup.querySelector('.validation-message');
+        let isValid = true;
+        let message = '';
+
+        if (input.type === 'number') {
+            const value = parseFloat(input.value);
+            if (isNaN(value) || value < 0) {
+                isValid = false;
+                message = 'Please enter a valid positive number';
+            }
+        } else if (input.tagName === 'SELECT') {
+            if (!input.value) {
+                isValid = false;
+                message = 'Please select an option';
+            }
+        }
+
+        if (!isValid) {
+            formGroup.classList.add('invalid');
+            formGroup.classList.remove('valid');
+            validationMessage.textContent = message;
+            validationMessage.classList.add('error', 'show');
+            validationMessage.classList.remove('success');
+        } else if (input.value) {
+            formGroup.classList.add('valid');
+            formGroup.classList.remove('invalid');
+            validationMessage.textContent = '✓ Valid';
+            validationMessage.classList.add('success', 'show');
+            validationMessage.classList.remove('error');
+        } else {
+            formGroup.classList.remove('valid', 'invalid');
+            validationMessage.classList.remove('show');
+        }
+
+        return isValid;
+    }
+
+    // Form submission
+    document.getElementById('predictionForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const inputs = this.querySelectorAll('.form-control');
+        let isFormValid = true;
+        
+        inputs.forEach(input => {
+            if (!validateField(input)) {
+                isFormValid = false;
+            }
+        });
+        
+        if (isFormValid) {
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.classList.add('loading');
+            submitBtn.innerHTML = '';
+            
+            // Simulate prediction process
+            setTimeout(() => {
+                submitBtn.classList.remove('loading');
+                submitBtn.innerHTML = '<span style="margin-right: 10px;">🔍</span>Predict Security Status';
+                
+                // Submit the form
+                this.submit();
+            }, 2000);
+        } else {
+            // Shake the form
+            this.style.animation = 'shake 0.5s ease-in-out';
+            setTimeout(() => {
+                this.style.animation = '';
+            }, 500);
+        }
+    });
+
+    // Add ripple effect to button
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.addEventListener('click', function(e) {
+        const ripple = document.createElement('span');
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = e.clientX - rect.left - size / 2;
+        const y = e.clientY - rect.top - size / 2;
+        
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        ripple.style.position = 'absolute';
+        ripple.style.borderRadius = '50%';
+        ripple.style.background = 'rgba(255, 255, 255, 0.5)';
+        ripple.style.transform = 'scale(0)';
+        ripple.style.animation = 'ripple 0.6s ease-out';
+        ripple.style.pointerEvents = 'none';
+        
+        this.appendChild(ripple);
+        
+        setTimeout(() => {
+            ripple.remove();
+        }, 600);
+    });
+
+    // Add ripple animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Ensure form is empty on page refresh by clearing any saved data
+    try {
+        localStorage.removeItem('predictionFormData');
+    } catch (e) {
+        // ignore if storage inaccessible
+    }
+
+    // Do not auto-save/load form data — keep fields empty on refresh
+    window.addEventListener('load', function() {
+        updateProgress();
+    });
+
+    // Add keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && e.target.classList.contains('form-control')) {
+            const formGroups = Array.from(document.querySelectorAll('.form-group'));
+            const currentIndex = formGroups.findIndex(group => group.contains(e.target));
+            
+            if (currentIndex < formGroups.length - 1) {
+                e.preventDefault();
+                const nextInput = formGroups[currentIndex + 1].querySelector('.form-control');
+                if (nextInput) {
+                    nextInput.focus();
+                }
+            }
+        }
+    });
+
+    // Add floating labels animation
+    document.querySelectorAll('.form-control').forEach(input => {
+        input.addEventListener('focus', function() {
+            const label = this.previousElementSibling;
+            if (label && label.tagName === 'LABEL') {
+                label.style.transform = 'translateY(-2px)';
+                label.style.color = 'var(--primary-color)';
+            }
+        });
+
+        input.addEventListener('blur', function() {
+            const label = this.previousElementSibling;
+            if (label && label.tagName === 'LABEL') {
+                label.style.transform = 'translateY(0)';
+                label.style.color = 'var(--text-color)';
+            }
+        });
+    });
+</script>
+{% endblock %}
